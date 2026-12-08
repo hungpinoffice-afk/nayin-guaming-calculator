@@ -20,7 +20,7 @@
     color:var(--ink);min-height:100vh;display:flex;justify-content:center;
     align-items:flex-start;padding:44px 20px 64px;line-height:1.6;
   }
-  .app{width:100%;max-width:820px}
+  .app{width:100%;max-width:820px;min-width:0}
   .titlebar{
     background:#151515;color:#fff;text-align:center;
     padding:14px 18px 12px;position:relative;margin-bottom:26px;
@@ -90,6 +90,7 @@
   .result{
     padding:20px 14px;border:1px solid var(--gold);border-radius:12px;
     background:linear-gradient(145deg,#fffbf0,#faf3e2);text-align:center;
+    display:flex;flex-direction:column;justify-content:center;
   }
   .main-label{font-size:12px;letter-spacing:2px;color:var(--ink-soft)}
   .main-gz{font-family:"PMingLiU","SimSun",serif;font-size:26px;letter-spacing:5px;font-weight:600;margin-top:4px}
@@ -101,6 +102,7 @@
   .gua{
     padding:16px 14px;border:1px solid #d7c49a;border-radius:12px;
     background:linear-gradient(145deg,#fffdf8,#faf3e4);text-align:center;
+    display:flex;flex-direction:column;justify-content:center;
   }
   .gua h2{color:var(--gold);font-family:"PMingLiU","SimSun",serif;font-size:18px;letter-spacing:3px;margin-bottom:10px}
   .gua-box{border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px 10px;text-align:center}
@@ -130,6 +132,16 @@
     .result-grid{grid-template-columns:1fr;gap:14px}
     .main-nayin{font-size:36px}
     .stars-table{font-size:12px}
+  }
+  @media(max-width:640px){
+    body{padding:20px 10px 40px}
+    .card{padding:18px 12px}
+    .grid4{gap:10px}
+    .sex-pick{margin-left:0}
+    .main-gz{font-size:22px}
+    .main-nayin{font-size:32px;letter-spacing:4px}
+    .stars-table{font-size:11px;table-layout:fixed}
+    .stars-table th,.stars-table td{padding:5px 3px;word-break:break-word}
   }
 </style>
 </head>
