@@ -83,39 +83,54 @@
   }
   .sex-pick input:checked+span{border-color:var(--red);color:var(--red);background:#fff2ef;font-weight:700}
 
+  .result-grid{
+    margin-top:26px;display:grid;gap:16px;align-items:stretch;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.9fr);
+  }
   .result{
-    margin-top:26px;padding:24px 22px;border:1px solid var(--gold);border-radius:12px;
+    padding:20px 14px;border:1px solid var(--gold);border-radius:12px;
     background:linear-gradient(145deg,#fffbf0,#faf3e2);text-align:center;
   }
-  .main-label{font-size:13px;letter-spacing:2px;color:var(--ink-soft)}
-  .main-gz{font-family:"PMingLiU","SimSun",serif;font-size:28px;letter-spacing:5px;font-weight:600;margin-top:4px}
-  .main-nayin{font-family:"PMingLiU","SimSun",serif;font-size:44px;letter-spacing:8px;font-weight:600;margin:2px 0 10px}
+  .main-label{font-size:12px;letter-spacing:2px;color:var(--ink-soft)}
+  .main-gz{font-family:"PMingLiU","SimSun",serif;font-size:26px;letter-spacing:5px;font-weight:600;margin-top:4px}
+  .main-nayin{font-family:"PMingLiU","SimSun",serif;font-size:38px;letter-spacing:8px;font-weight:600;margin:2px 0 10px}
   .badge{display:inline-block;padding:4px 15px;border-radius:20px;color:#fff;font-size:13px;font-weight:700;letter-spacing:1px}
   .b-金{background:#b8893b}.b-木{background:#4a7c59}.b-水{background:#3b6ea8}.b-火{background:#b0442e}.b-土{background:#8a6d3b}
   .empty{color:var(--ink-soft);font-size:15px;padding:14px 0}
 
   .gua{
-    margin-top:18px;padding-top:16px;border-top:1px solid #e5d4b0;text-align:center;
+    padding:16px 14px;border:1px solid #d7c49a;border-radius:12px;
+    background:linear-gradient(145deg,#fffdf8,#faf3e4);text-align:center;
   }
-  .gua h2{color:var(--gold);font-family:"PMingLiU","SimSun",serif;font-size:19px;letter-spacing:3px;margin-bottom:12px}
-  .gua-box{
-    border:1px solid var(--line);border-radius:10px;background:#fff;padding:16px 14px;text-align:center;
-  }
+  .gua h2{color:var(--gold);font-family:"PMingLiU","SimSun",serif;font-size:18px;letter-spacing:3px;margin-bottom:10px}
+  .gua-box{border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px 10px;text-align:center}
   .gua-box .who{font-size:12px;color:var(--ink-soft);letter-spacing:2px}
   .gua-box .name{
-    font-family:"PMingLiU","SimSun",serif;font-size:28px;font-weight:600;
+    font-family:"PMingLiU","SimSun",serif;font-size:26px;font-weight:600;
     letter-spacing:3px;color:var(--red);margin:4px 0
   }
   .gua-box .meta{font-size:12px;color:var(--ink-soft)}
   .gua-box .group{margin-top:6px;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:2px}
-  .gua-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-  .stars{margin-top:18px;padding-top:16px;border-top:1px solid #e5d4b0}
-  .stars h3{font-family:"PMingLiU","SimSun",serif;font-size:17px;letter-spacing:3px;color:var(--gold);margin-bottom:10px}
-  .stars-table{width:100%;border-collapse:collapse;font-size:13px}
-  .stars-table th,.stars-table td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+  .gua-actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+  .stars{
+    padding:16px 14px;border:1px solid var(--gold);border-radius:12px;
+    background:linear-gradient(145deg,#fffbf0,#faf3e2);
+  }
+  .stars h3{font-family:"PMingLiU","SimSun",serif;font-size:17px;letter-spacing:3px;color:var(--gold);margin-bottom:10px;text-align:center}
+  .stars-table{width:100%;border-collapse:collapse;font-size:12px}
+  .stars-table th,.stars-table td{border:1px solid var(--line);padding:6px 6px;text-align:center}
   .stars-table th{background:var(--paper-2);font-weight:700}
-  .stars-table .good{color:#356049;font-weight:700}
-  .stars-table .bad{color:var(--red);font-weight:700}
+  .stars-table tr.bad-row td{background:#fff8f6}
+  .stars-table tr.good-row td{background:#f8fbf7}
+  .fortune{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;font-family:"Microsoft JhengHei",sans-serif}
+  .fortune.good{background:#e6f0e9;color:#356049}
+  .fortune.bad{background:#f8e7e2;color:#963726}
+  @media(max-width:780px){
+    .result-grid{grid-template-columns:1fr;gap:14px}
+    .main-nayin{font-size:36px}
+    .stars-table{font-size:12px}
+  }
 </style>
 </head>
 <body>
@@ -168,8 +183,8 @@
       <span class="err" id="err"></span>
     </div>
 
-    <div class="result" id="resultPanel">
-      <div id="result"><div class="empty">請輸入出生年月日時</div></div>
+    <div class="result-grid" id="resultPanel">
+      <div class="result" id="result"><div class="empty">請輸入出生年月日時</div></div>
       <div class="gua" id="guaPanel">
         <h2>卦命</h2>
         <div id="guaGrid"></div>
@@ -222,8 +237,8 @@ const EIGHT_STARS={
   9:{伏:9,六:2,五:7,絕:6,延:1,禍:8,生:3,天:4}
 };
 const STAR_ROWS=[
-  ['生','生氣',1],['延','延年',1],['天','天醫',1],['伏','伏位',1],
-  ['禍','禍害',0],['六','六煞',0],['五','五鬼',0],['絕','絕命',0]
+  ['絕','絕命',0],['五','五鬼',0],['六','六煞',0],['禍','禍害',0],
+  ['生','生氣',1],['延','延年',1],['天','天醫',1],['伏','伏位',1]
 ];
 const $=s=>document.querySelector(s);
 
@@ -315,8 +330,8 @@ function renderStars(gua){
   $('#starsBody').innerHTML=STAR_ROWS.map(([abbr,full,good])=>{
     const k=map[abbr];
     const label=abbr==='伏'?full+'（起點）':full+'（'+abbr+'）';
-    return `<tr><td>${label}</td><td class="gz">${GUA_NAME[k]}</td><td>${DIR_NAME[k]}</td>
-      <td class="${good?'good':'bad'}">${good?'吉':'凶'}</td></tr>`;
+    return `<tr class="${good?'good-row':'bad-row'}"><td>${label}</td><td class="gz">${GUA_NAME[k]}</td><td>${DIR_NAME[k]}</td>
+      <td><span class="fortune ${good?'good':'bad'}">${good?'吉':'凶'}</span></td></tr>`;
   }).join('');
 }
 
