@@ -74,6 +74,22 @@
     transition:border-color .18s,box-shadow .18s;
   }
   .cell select:focus,.cell input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(184,137,59,.16)}
+
+  .combo{position:relative;display:flex}
+  .combo input{padding-right:38px}
+  .combo .arrow{
+    position:absolute;right:0;top:0;bottom:0;width:36px;border:none;background:transparent;
+    color:var(--ink-soft);font-size:13px;cursor:pointer;border-radius:0 10px 10px 0;
+  }
+  .combo .arrow:hover{background:var(--paper-2);color:var(--red)}
+  .combo .menu{
+    display:none;position:absolute;z-index:30;top:calc(100% + 5px);left:0;right:0;
+    max-height:240px;overflow:auto;background:#fff;border:1.5px solid var(--gold);
+    border-radius:10px;box-shadow:0 10px 26px rgba(86,64,32,.18);
+  }
+  .combo .menu.show{display:block}
+  .combo .opt{padding:9px 14px;font-size:15px;cursor:pointer;white-space:nowrap}
+  .combo .opt:hover,.combo .opt.active{background:#fdf3e0;color:var(--red);font-weight:700}
   .toolbar{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
 
   button#calc{
@@ -172,11 +188,17 @@
       </div>
       <div class="cell">
         <label>樓層數</label>
-        <input id="floors" type="number" value="6" min="1" max="20">
+        <div class="combo" id="combo-floors">
+          <input id="floors" type="number" value="6" min="1" max="20" autocomplete="off">
+          <button type="button" class="arrow">▾</button><div class="menu"></div>
+        </div>
       </div>
       <div class="cell">
         <label>建造年（選填）</label>
-        <input id="built" type="number" placeholder="例：2000" min="1900" max="2100">
+        <div class="combo" id="combo-built">
+          <input id="built" type="number" placeholder="例：2000" min="1900" max="2100" autocomplete="off">
+          <button type="button" class="arrow">▾</button><div class="menu"></div>
+        </div>
       </div>
     </div>
     <div class="toolbar">
@@ -286,8 +308,31 @@ function render(){
     return '<tr><td>'+r.age+'</td><td class="year">'+r.year+'</td><td class="obj">'+r.obj+'</td><td>'+s.n+s.g+guaNote(r)+'</td>'+cells+'</tr>';
   }).join('');
 }
-$('#calc').addEventListener('click',render);
-['sit','floors','built'].forEach(id=>{
+function bindCombo(id,values,fmt){
+  const wrap=$('#'+id),input=wrap.querySelector('input'),menu=wrap.querySelector('.menu');
+  values.forEach(v=>{
+    const d=document.createElement('div');d.className='opt';d.textContent=fmt(v);d.dataset.v=v;
+    d.addEventListener('mousedown',e=>{
+      e.preventDefault();input.value=v;menu.classList.remove('show');render();
+    });
+    menu.appendChild(d);
+  });
+  wrap.querySelector('.arrow').addEventListener('click',e=>{
+    e.stopPropagation();
+    document.querySelectorAll('.combo .menu.show').forEach(m=>{if(m!==menu)m.classList.remove('show')});
+    menu.classList.toggle('show');
+  });
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')render()});
+}
+bindCombo('combo-floors',Array.from({length:20},(_,i)=>i+1),v=>v+' 樓');
+bindCombo('combo-built',[null].concat(Array.from({length:81},(_,i)=>1950+i)),v=>v===null?'（不填）':v+' 年');
+document.addEventListener('click',()=>document.querySelectorAll('.combo .menu.show').forEach(m=>m.classList.remove('show')));
+
+$('#calc').addEventListener('click',()=>{
+  document.querySelectorAll('.combo .menu.show').forEach(m=>m.classList.remove('show'));
+  render();
+});
+['sit'].forEach(id=>{
   $('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter')render()});
 });
 render();
