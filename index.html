@@ -61,11 +61,6 @@
   .combo .opt{padding:7px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
   .combo .opt:hover{background:#fff2d9;color:var(--red);font-weight:700}
 
-  button.ghost{
-    padding:9px 16px;font-size:13px;color:var(--ink-soft);background:#fff;
-    border:1px solid var(--line);border-radius:8px;cursor:pointer;
-  }
-  button.ghost:hover{border-color:var(--gold);color:var(--red)}
   .err{color:var(--red);font-size:13px;margin-top:8px;min-height:18px}
   .controls{display:flex;gap:10px;align-items:end;align-self:end}
   .sex-pick{display:flex;gap:8px}
@@ -113,7 +108,6 @@
   }
   .gua-box .meta{font-size:12px;color:var(--ink-soft)}
   .gua-box .group{margin-top:6px;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:2px}
-  .gua-actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 
   .stars{
     padding:16px 14px;border:1px solid var(--gold);border-radius:12px;
@@ -202,9 +196,6 @@
       <div class="gua" id="guaPanel">
         <h2>卦命</h2>
         <div id="guaGrid"></div>
-        <div class="gua-actions">
-          <button class="ghost" id="copyAll" type="button">複製結果</button>
-        </div>
       </div>
       <div class="stars" id="starsPanel">
         <h3>八星所屬卦位</h3>
@@ -380,19 +371,6 @@ function calcAll(){
 
 $('#btn').addEventListener('click',calcAll);
 document.querySelectorAll('input[name="sex"]').forEach(el=>el.addEventListener('change',resetResults));
-$('#copyAll').addEventListener('click',function(){
-  if(!$('#result .main-nayin')){$('#err').textContent='請先按「計算」';return;}
-  const y=$('#year').value;
-  const sex=document.querySelector('input[name="sex"]:checked').value;
-  const info=guaInfo(+y,sex);
-  const g=guaName(info.final)+'（'+guaGroup(info.final)+'）';
-  const ny=$('#result .main-nayin')?$('#result .main-nayin').textContent:'';
-  const txt=y+' 年（'+(sex==='m'?'男命':'女命')+'）：'+g+'；年柱納音 '+ny;
-  const ta=document.createElement('textarea');ta.value=txt;
-  document.body.appendChild(ta);ta.select();
-  try{document.execCommand('copy')}catch(e){}
-  document.body.removeChild(ta);
-});
 
 resetResults();
 </script>
