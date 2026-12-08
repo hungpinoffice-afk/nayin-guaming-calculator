@@ -109,6 +109,13 @@
   .gua-box .meta{font-size:12px;color:var(--ink-soft)}
   .gua-box .group{margin-top:6px;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:2px}
   .gua-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .stars{margin-top:18px;padding-top:16px;border-top:1px solid #e5d4b0}
+  .stars h3{font-family:"PMingLiU","SimSun",serif;font-size:17px;letter-spacing:3px;color:var(--gold);margin-bottom:10px}
+  .stars-table{width:100%;border-collapse:collapse;font-size:13px}
+  .stars-table th,.stars-table td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+  .stars-table th{background:var(--paper-2);font-weight:700}
+  .stars-table .good{color:#356049;font-weight:700}
+  .stars-table .bad{color:var(--red);font-weight:700}
 </style>
 </head>
 <body>
@@ -170,6 +177,13 @@
           <button class="ghost" id="copyAll" type="button">複製結果</button>
         </div>
       </div>
+      <div class="stars" id="starsPanel">
+        <h3>八星所屬卦位</h3>
+        <table class="stars-table">
+          <thead><tr><th>星式</th><th>卦</th><th>方位</th><th>吉凶</th></tr></thead>
+          <tbody id="starsBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
@@ -195,6 +209,22 @@ const STARS={
   7:{n:'七赤',g:'兌',e:'金'},8:{n:'八白',g:'艮',e:'土'},9:{n:'九紫',g:'離',e:'火'}
 };
 const GROUP={1:'東四命',2:'西四命',3:'東四命',4:'東四命',5:'西四命',6:'西四命',7:'西四命',8:'西四命',9:'東四命'};
+const GUA_NAME={1:'坎',2:'坤',3:'震',4:'巽',6:'乾',7:'兌',8:'艮',9:'離'};
+const DIR_NAME={1:'正北',2:'西南',3:'正東',4:'東南',6:'西北',7:'正西',8:'東北',9:'正南'};
+const EIGHT_STARS={
+  1:{伏:1,生:4,天:3,延:9,禍:7,六:6,五:8,絕:2},
+  2:{伏:2,天:7,延:6,絕:1,生:8,禍:3,五:4,六:9},
+  3:{伏:3,延:4,生:9,禍:2,絕:7,五:6,天:1,六:8},
+  4:{伏:4,天:9,五:2,六:7,禍:6,生:1,絕:8,延:3},
+  6:{伏:6,六:1,天:8,五:3,禍:4,絕:9,延:2,生:7},
+  7:{伏:7,生:6,天:2,延:8,禍:1,六:4,五:9,絕:3},
+  8:{伏:8,六:3,絕:4,禍:9,生:2,延:7,天:6,五:1},
+  9:{伏:9,六:2,五:7,絕:6,延:1,禍:8,生:3,天:4}
+};
+const STAR_ROWS=[
+  ['生','生氣',1],['延','延年',1],['天','天醫',1],['伏','伏位',1],
+  ['禍','禍害',0],['六','六煞',0],['五','五鬼',0],['絕','絕命',0]
+];
 const $=s=>document.querySelector(s);
 
 function bindCombo(id,values,fmt){
@@ -280,6 +310,16 @@ function calcNayin(){
   return {y:y,gz:gz,ny:ny,wx:wx};
 }
 
+function renderStars(gua){
+  const map=EIGHT_STARS[gua];
+  $('#starsBody').innerHTML=STAR_ROWS.map(([abbr,full,good])=>{
+    const k=map[abbr];
+    const label=abbr==='伏'?full+'（起點）':full+'（'+abbr+'）';
+    return `<tr><td>${label}</td><td class="gz">${GUA_NAME[k]}</td><td>${DIR_NAME[k]}</td>
+      <td class="${good?'good':'bad'}">${good?'吉':'凶'}</td></tr>`;
+  }).join('');
+}
+
 function renderGua(year,selectedSex){
   const g=guaInfo(year,selectedSex);
   $('#guaGrid').innerHTML=`<div class="gua-box">
@@ -288,6 +328,7 @@ function renderGua(year,selectedSex){
     <div class="meta">${STARS[g.final].g}宮 · ${STARS[g.final].e}${g.ext?' · 五黃寄宮':''}</div>
     <div class="group">${guaGroup(g.final)}</div>
   </div>`;
+  renderStars(g.final);
 }
 
 function calcAll(){
@@ -296,7 +337,10 @@ function calcAll(){
   const selectedSex=document.querySelector('input[name="sex"]:checked').value;
   const nayin=calcNayin();
   if(nayin) renderGua(y,selectedSex);
-  else $('#guaGrid').innerHTML='<div class="empty">請先輸入有效出生年</div>';
+  else{
+    $('#guaGrid').innerHTML='<div class="empty">請先輸入有效出生年</div>';
+    $('#starsBody').innerHTML='<tr><td colspan="4">請先輸入有效出生年月日時</td></tr>';
+  }
 }
 
 $('#btn').addEventListener('click',calcAll);
