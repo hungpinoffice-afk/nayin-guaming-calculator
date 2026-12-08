@@ -37,9 +37,8 @@
     box-shadow:0 10px 30px rgba(80,60,30,.08);padding:26px 28px;
   }
   .field-label{font-size:14px;font-weight:700;margin-bottom:12px}
-  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-  @media(max-width:640px){.grid4{grid-template-columns:repeat(2,1fr)}}
-  .cell label{display:block;font-size:13px;color:var(--ink-soft);margin-bottom:6px}
+  .input-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:12px;align-items:end}
+  .cell label{display:block;font-size:13px;color:var(--ink-soft);margin-bottom:6px;white-space:nowrap}
 
   .combo{position:relative;display:flex}
   .combo input{
@@ -62,24 +61,18 @@
   .combo .opt{padding:7px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
   .combo .opt:hover{background:#fff2d9;color:var(--red);font-weight:700}
 
-  .actions{margin-top:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  button.calc{
-    padding:12px 28px;font-size:15px;font-weight:700;letter-spacing:1px;
-    color:#fff;background:var(--red);border:none;border-radius:9px;cursor:pointer;transition:.15s;
-  }
-  button.calc:hover{background:#8f2525;transform:translateY(-1px)}
   button.ghost{
     padding:9px 16px;font-size:13px;color:var(--ink-soft);background:#fff;
     border:1px solid var(--line);border-radius:8px;cursor:pointer;
   }
   button.ghost:hover{border-color:var(--gold);color:var(--red)}
-  .err{color:var(--red);font-size:13px}
-  .sex-pick{display:flex;gap:8px;margin-left:auto}
+  .err{color:var(--red);font-size:13px;margin-top:8px;min-height:18px}
+  .sex-pick{display:flex;gap:8px;align-self:end}
   .sex-pick label{cursor:pointer}
   .sex-pick input{position:absolute;opacity:0}
   .sex-pick span{
-    display:inline-block;padding:9px 18px;border:1px solid var(--line);border-radius:8px;
-    background:#fff;font-size:14px;color:var(--ink-soft)
+    display:inline-block;padding:11px 18px;border:1px solid var(--line);border-radius:9px;
+    background:#fff;font-size:14px;color:var(--ink-soft);white-space:nowrap
   }
   .sex-pick input:checked+span{border-color:var(--red);color:var(--red);background:#fff2ef;font-weight:700}
 
@@ -129,6 +122,8 @@
   .fortune.good{background:#e6f0e9;color:#356049}
   .fortune.bad{background:#f8e7e2;color:#963726}
   @media(max-width:780px){
+    .input-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .sex-pick{grid-column:1/-1;justify-content:center;margin-top:2px}
     .result-grid{grid-template-columns:1fr;gap:14px}
     .main-nayin{font-size:36px}
     .stars-table{font-size:12px}
@@ -136,8 +131,8 @@
   @media(max-width:640px){
     body{padding:20px 10px 40px}
     .card{padding:18px 12px}
-    .grid4{gap:10px}
-    .sex-pick{margin-left:0}
+    .cell label{white-space:normal}
+    .sex-pick span{padding:9px 14px}
     .main-gz{font-size:22px}
     .main-nayin{font-size:32px;letter-spacing:4px}
     .stars-table{font-size:11px;table-layout:fixed}
@@ -155,7 +150,7 @@
 
   <div class="card">
     <div class="field-label">福主出生資料（年柱以「立春」為界）</div>
-    <div class="grid4">
+    <div class="input-row">
       <div class="cell">
         <label>出生年（西元）</label>
         <div class="combo" id="combo-year">
@@ -184,16 +179,12 @@
           <button type="button" class="arrow">▾</button><div class="menu"></div>
         </div>
       </div>
-    </div>
-
-    <div class="actions">
-      <button class="calc" id="btn">計算全部</button>
       <div class="sex-pick" id="sexPick">
         <label><input type="radio" name="sex" value="m" checked><span>男命</span></label>
         <label><input type="radio" name="sex" value="f"><span>女命</span></label>
       </div>
-      <span class="err" id="err"></span>
     </div>
+    <span class="err" id="err"></span>
 
     <div class="result-grid" id="resultPanel">
       <div class="result" id="result"><div class="empty">請輸入出生年月日時</div></div>
@@ -341,8 +332,7 @@ function renderStars(gua){
   const map=EIGHT_STARS[gua];
   $('#starsBody').innerHTML=STAR_ROWS.map(([abbr,full,good])=>{
     const k=map[abbr];
-    const label=abbr==='伏'?full+'（起點）':full+'（'+abbr+'）';
-    return `<tr class="${good?'good-row':'bad-row'}"><td>${label}</td><td class="gz">${GUA_NAME[k]}</td><td>${DIR_NAME[k]}</td>
+    return `<tr class="${good?'good-row':'bad-row'}"><td>${full}</td><td class="gz">${GUA_NAME[k]}</td><td>${DIR_NAME[k]}</td>
       <td><span class="fortune ${good?'good':'bad'}">${good?'吉':'凶'}</span></td></tr>`;
   }).join('');
 }
@@ -370,7 +360,6 @@ function calcAll(){
   }
 }
 
-$('#btn').addEventListener('click',calcAll);
 document.querySelectorAll('input[name="sex"]').forEach(el=>el.addEventListener('change',calcAll));
 $('#copyAll').addEventListener('click',function(){
   const y=$('#year').value;

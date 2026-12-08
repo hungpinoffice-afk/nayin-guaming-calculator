@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<title>納音與卦命計算器</title>
+<style>
+  :root{
+    --paper:#faf6ee; --paper-2:#f3ecdd; --ink:#2b2118; --ink-soft:#6f6254;
+    --red:#a62d2d; --gold:#b8893b; --line:#d9cdb8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%,rgba(184,137,59,.10),transparent 32%),
+      radial-gradient(circle at 88% 92%,rgba(166,45,45,.07),transparent 32%),
+      var(--paper);
+    color:var(--ink);min-height:100vh;display:flex;justify-content:center;
+    align-items:flex-start;padding:44px 20px 64px;line-height:1.6;
+  }
+  .app{width:100%;max-width:820px;min-width:0}
+  .titlebar{
+    background:#151515;color:#fff;text-align:center;
+    padding:14px 18px 12px;position:relative;margin-bottom:26px;
+  }
+  .titlebar h1{
+    font-family:"PMingLiU","SimSun",serif;font-size:24px;font-weight:600;
+    letter-spacing:6px;color:#e3bb63;line-height:1.3;
+  }
+  .titlebar .by{font-size:12px;color:#9a9a9a;margin-top:3px;letter-spacing:1px}
+  .titlebar .made{position:absolute;right:16px;bottom:11px;font-size:11px;color:#9a9a9a}
+  @media(max-width:640px){.titlebar .made{position:static;display:block;margin-top:6px}}
+  .card{
+    background:#fffdf8;border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 10px 30px rgba(80,60,30,.08);padding:26px 28px;
+  }
+  .field-label{font-size:14px;font-weight:700;margin-bottom:12px}
+  .input-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:12px;align-items:end}
+  .cell label{display:block;font-size:13px;color:var(--ink-soft);margin-bottom:6px;white-space:nowrap}
+
+  .combo{position:relative;display:flex}
+  .combo input{
+    width:100%;padding:11px 38px 11px 12px;font-size:18px;
+    border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);
+    outline:none;font-family:"Microsoft JhengHei",sans-serif;
+  }
+  .combo input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,137,59,.15)}
+  .combo .arrow{
+    position:absolute;right:0;top:0;bottom:0;width:36px;border:none;background:transparent;
+    color:var(--ink-soft);font-size:13px;cursor:pointer;border-radius:0 9px 9px 0;
+  }
+  .combo .arrow:hover{background:var(--paper-2);color:var(--red)}
+  .combo .menu{
+    display:none;position:absolute;z-index:20;top:calc(100% + 4px);left:0;right:0;
+    max-height:236px;overflow:auto;background:#fff;border:1px solid var(--line);
+    border-radius:9px;box-shadow:0 8px 22px rgba(60,40,20,.16);
+  }
+  .combo .menu.show{display:block}
+  .combo .opt{padding:7px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+  .combo .opt:hover{background:#fff2d9;color:var(--red);font-weight:700}
+
+  button.ghost{
+    padding:9px 16px;font-size:13px;color:var(--ink-soft);background:#fff;
+    border:1px solid var(--line);border-radius:8px;cursor:pointer;
+  }
+  button.ghost:hover{border-color:var(--gold);color:var(--red)}
+  .err{color:var(--red);font-size:13px;margin-top:8px;min-height:18px}
+  .sex-pick{display:flex;gap:8px;align-self:end}
+  .sex-pick label{cursor:pointer}
+  .sex-pick input{position:absolute;opacity:0}
+  .sex-pick span{
+    display:inline-block;padding:11px 18px;border:1px solid var(--line);border-radius:9px;
+    background:#fff;font-size:14px;color:var(--ink-soft);white-space:nowrap
+  }
+  .sex-pick input:checked+span{border-color:var(--red);color:var(--red);background:#fff2ef;font-weight:700}
+
+  .result-grid{
+    margin-top:26px;display:grid;gap:16px;align-items:stretch;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.9fr);
+  }
+  .result{
+    padding:20px 14px;border:1px solid var(--gold);border-radius:12px;
+    background:linear-gradient(145deg,#fffbf0,#faf3e2);text-align:center;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .main-label{font-size:12px;letter-spacing:2px;color:var(--ink-soft)}
+  .main-gz{font-family:"PMingLiU","SimSun",serif;font-size:26px;letter-spacing:5px;font-weight:600;margin-top:4px}
+  .main-nayin{font-family:"PMingLiU","SimSun",serif;font-size:38px;letter-spacing:8px;font-weight:600;margin:2px 0 10px}
+  .badge{display:inline-block;padding:4px 15px;border-radius:20px;color:#fff;font-size:13px;font-weight:700;letter-spacing:1px}
+  .b-金{background:#b8893b}.b-木{background:#4a7c59}.b-水{background:#3b6ea8}.b-火{background:#b0442e}.b-土{background:#8a6d3b}
+  .empty{color:var(--ink-soft);font-size:15px;padding:14px 0}
+
+  .gua{
+    padding:16px 14px;border:1px solid #d7c49a;border-radius:12px;
+    background:linear-gradient(145deg,#fffdf8,#faf3e4);text-align:center;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .gua h2{color:var(--gold);font-family:"PMingLiU","SimSun",serif;font-size:18px;letter-spacing:3px;margin-bottom:10px}
+  .gua-box{border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px 10px;text-align:center}
+  .gua-box .who{font-size:12px;color:var(--ink-soft);letter-spacing:2px}
+  .gua-box .name{
+    font-family:"PMingLiU","SimSun",serif;font-size:26px;font-weight:600;
+    letter-spacing:3px;color:var(--red);margin:4px 0
+  }
+  .gua-box .meta{font-size:12px;color:var(--ink-soft)}
+  .gua-box .group{margin-top:6px;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:2px}
+  .gua-actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+  .stars{
+    padding:16px 14px;border:1px solid var(--gold);border-radius:12px;
+    background:linear-gradient(145deg,#fffbf0,#faf3e2);
+  }
+  .stars h3{font-family:"PMingLiU","SimSun",serif;font-size:17px;letter-spacing:3px;color:var(--gold);margin-bottom:10px;text-align:center}
+  .stars-table{width:100%;border-collapse:collapse;font-size:12px}
+  .stars-table th,.stars-table td{border:1px solid var(--line);padding:6px 6px;text-align:center}
+  .stars-table th{background:var(--paper-2);font-weight:700}
+  .stars-table tr.bad-row td{background:#fff8f6}
+  .stars-table tr.good-row td{background:#f8fbf7}
+  .fortune{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;font-family:"Microsoft JhengHei",sans-serif}
+  .fortune.good{background:#e6f0e9;color:#356049}
+  .fortune.bad{background:#f8e7e2;color:#963726}
+  @media(max-width:780px){
+    .input-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .sex-pick{grid-column:1/-1;justify-content:center;margin-top:2px}
+    .result-grid{grid-template-columns:1fr;gap:14px}
+    .main-nayin{font-size:36px}
+    .stars-table{font-size:12px}
+  }
+  @media(max-width:640px){
+    body{padding:20px 10px 40px}
+    .card{padding:18px 12px}
+    .cell label{white-space:normal}
+    .sex-pick span{padding:9px 14px}
+    .main-gz{font-size:22px}
+    .main-nayin{font-size:32px;letter-spacing:4px}
+    .stars-table{font-size:11px;table-layout:fixed}
+    .stars-table th,.stars-table td{padding:5px 3px;word-break:break-word}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="titlebar">
+    <h1>納音與卦命</h1>
+    <div class="by">大易經書院　林武樟</div>
+    <div class="made">製作：SHENG 2026.12</div>
+  </header>
+
+  <div class="card">
+    <div class="field-label">福主出生資料（年柱以「立春」為界）</div>
+    <div class="input-row">
+      <div class="cell">
+        <label>出生年（西元）</label>
+        <div class="combo" id="combo-year">
+          <input id="year" type="text" inputmode="numeric" value="1984" autocomplete="off">
+          <button type="button" class="arrow">▾</button><div class="menu"></div>
+        </div>
+      </div>
+      <div class="cell">
+        <label>出生月</label>
+        <div class="combo" id="combo-month">
+          <input id="month" type="text" inputmode="numeric" value="6" autocomplete="off">
+          <button type="button" class="arrow">▾</button><div class="menu"></div>
+        </div>
+      </div>
+      <div class="cell">
+        <label>出生日</label>
+        <div class="combo" id="combo-day">
+          <input id="day" type="text" inputmode="numeric" value="15" autocomplete="off">
+          <button type="button" class="arrow">▾</button><div class="menu"></div>
+        </div>
+      </div>
+      <div class="cell">
+        <label>出生時（24小時制）</label>
+        <div class="combo" id="combo-hour">
+          <input id="hour" type="text" inputmode="numeric" value="12" autocomplete="off">
+          <button type="button" class="arrow">▾</button><div class="menu"></div>
+        </div>
+      </div>
+      <div class="sex-pick" id="sexPick">
+        <label><input type="radio" name="sex" value="m" checked><span>男命</span></label>
+        <label><input type="radio" name="sex" value="f"><span>女命</span></label>
+      </div>
+    </div>
+    <span class="err" id="err"></span>
+
+    <div class="result-grid" id="resultPanel">
+      <div class="result" id="result"><div class="empty">請輸入出生年月日時</div></div>
+      <div class="gua" id="guaPanel">
+        <h2>卦命</h2>
+        <div id="guaGrid"></div>
+        <div class="gua-actions">
+          <button class="ghost" id="copyAll" type="button">複製結果</button>
+        </div>
+      </div>
+      <div class="stars" id="starsPanel">
+        <h3>八星所屬卦位</h3>
+        <table class="stars-table">
+          <thead><tr><th>星式</th><th>卦</th><th>方位</th><th>吉凶</th></tr></thead>
+          <tbody id="starsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const S=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const B=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const pairs=[
+  ['甲子','乙丑','海中金'],['丙寅','丁卯','爐中火'],['戊辰','己巳','大林木'],
+  ['庚午','辛未','路旁土'],['壬申','癸酉','劍鋒金'],['甲戌','乙亥','山頭火'],
+  ['丙子','丁丑','澗下水'],['戊寅','己卯','城頭土'],['庚辰','辛巳','白蠟金'],
+  ['壬午','癸未','楊柳木'],['甲申','乙酉','泉中水'],['丙戌','丁亥','屋上土'],
+  ['戊子','己丑','霹靂火'],['庚寅','辛卯','松柏木'],['壬辰','癸巳','長流水'],
+  ['甲午','乙未','砂中金'],['丙申','丁酉','山下火'],['戊戌','己亥','平地木'],
+  ['庚子','辛丑','壁上土'],['壬寅','癸卯','金箔金'],['甲辰','乙巳','覆燈火'],
+  ['丙午','丁未','天河水'],['戊申','己酉','大驛土'],['庚戌','辛亥','釵釧金'],
+  ['壬子','癸丑','桑柘木'],['甲寅','乙卯','大溪水'],['丙辰','丁巳','沙中土'],
+  ['戊午','己未','天上火'],['庚申','辛酉','石榴木'],['壬戌','癸亥','大海水']
+];
+const STARS={
+  1:{n:'一白',g:'坎',e:'水'},2:{n:'二黑',g:'坤',e:'土'},3:{n:'三碧',g:'震',e:'木'},
+  4:{n:'四綠',g:'巽',e:'木'},5:{n:'五黃',g:'中',e:'土'},6:{n:'六白',g:'乾',e:'金'},
+  7:{n:'七赤',g:'兌',e:'金'},8:{n:'八白',g:'艮',e:'土'},9:{n:'九紫',g:'離',e:'火'}
+};
+const GROUP={1:'東四命',2:'西四命',3:'東四命',4:'東四命',5:'西四命',6:'西四命',7:'西四命',8:'西四命',9:'東四命'};
+const GUA_NAME={1:'坎',2:'坤',3:'震',4:'巽',6:'乾',7:'兌',8:'艮',9:'離'};
+const DIR_NAME={1:'正北',2:'西南',3:'正東',4:'東南',6:'西北',7:'正西',8:'東北',9:'正南'};
+const EIGHT_STARS={
+  1:{伏:1,生:4,天:3,延:9,禍:7,六:6,五:8,絕:2},
+  2:{伏:2,天:7,延:6,絕:1,生:8,禍:3,五:4,六:9},
+  3:{伏:3,延:4,生:9,禍:2,絕:7,五:6,天:1,六:8},
+  4:{伏:4,天:9,五:2,六:7,禍:6,生:1,絕:8,延:3},
+  6:{伏:6,六:1,天:8,五:3,禍:4,絕:9,延:2,生:7},
+  7:{伏:7,生:6,天:2,延:8,禍:1,六:4,五:9,絕:3},
+  8:{伏:8,六:3,絕:4,禍:9,生:2,延:7,天:6,五:1},
+  9:{伏:9,六:2,五:7,絕:6,延:1,禍:8,生:3,天:4}
+};
+const STAR_ROWS=[
+  ['絕','絕命',0],['五','五鬼',0],['六','六煞',0],['禍','禍害',0],
+  ['生','生氣',1],['延','延年',1],['天','天醫',1],['伏','伏位',1]
+];
+const $=s=>document.querySelector(s);
+
+function bindCombo(id,values,fmt){
+  const wrap=$('#'+id),input=wrap.querySelector('input'),menu=wrap.querySelector('.menu');
+  wrap._setValues=function(vals){
+    menu.innerHTML='';
+    vals.forEach(v=>{
+      const d=document.createElement('div');d.className='opt';d.textContent=fmt(v);d.dataset.v=v;
+      d.addEventListener('mousedown',e=>{e.preventDefault();input.value=v;menu.classList.remove('show');calcAll();});
+      menu.appendChild(d);
+    });
+  };
+  wrap._setValues(values);
+  wrap.querySelector('.arrow').addEventListener('click',e=>{
+    e.stopPropagation();
+    document.querySelectorAll('.menu.show').forEach(m=>{if(m!==menu)m.classList.remove('show')});
+    menu.classList.toggle('show');
+  });
+  input.addEventListener('input',()=>{if(id==='combo-year'||id==='combo-month')refreshDays();calcAll();});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')calcAll();});
+}
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+bindCombo('combo-year',range(1920,2040),v=>String(v)+' 年');
+bindCombo('combo-month',range(1,12),v=>v+' 月');
+bindCombo('combo-day',range(1,31),v=>v+' 日');
+bindCombo('combo-hour',range(0,23),v=>String(v).padStart(2,'0')+' 時　'+B[Math.floor((v+1)/2)%12]+'時');
+document.addEventListener('click',()=>document.querySelectorAll('.menu.show').forEach(m=>m.classList.remove('show')));
+
+function isLeap(y){return y%4===0&&(y%100!==0||y%400===0)}
+function daysIn(y,m){return [31,isLeap(y)?29:28,31,30,31,30,31,31,30,31,30,31][m-1]}
+function refreshDays(){
+  const y=+$('#year').value,m=+$('#month').value;
+  const max=(y>=1&&m>=1&&m<=12)?daysIn(y,m):31;
+  $('#combo-day')._setValues(range(1,max));
+  if(+$('#day').value>max)$('#day').value=max;
+}
+
+function jieDay(year,m,c){
+  const Y=((year%100)+100)%100;
+  const correction=(m<=2)?Math.floor((Y-1)/4)
+    :(isLeap(year)?Math.floor(Y/4):Math.floor((Y-1)/4));
+  return Math.floor(Y*0.2422+c)-correction;
+}
+function ganzhi(idx){idx=((idx%60)+60)%60;return S[idx%10]+B[idx%12]}
+function gi(idx){return Math.floor((((idx%60)+60)%60)/2)}
+function nayinOf(idx){return pairs[gi(idx)][2]}
+const badge=wx=>`<span class="badge b-${wx}">${wx}</span>`;
+
+function digitSteps(n){
+  const steps=[];let cur=n;
+  while(cur>9){
+    const ds=String(cur).split('');const sum=ds.reduce((a,d)=>a+Number(d),0);
+    steps.push(ds.join('+')+' = '+sum);cur=sum;
+  }
+  return {value:cur,steps};
+}
+function guaInfo(year,sex){
+  const x=digitSteps(year).value;
+  const raw=sex==='m'?11-x:4+x;
+  const rs=digitSteps(raw);
+  const base=rs.value;
+  const ext=base===5;
+  const final=ext?(sex==='m'?2:8):base;
+  return {x:x,raw:raw,base:base,final:final,ext:ext,steps:rs.steps,yearSteps:digitSteps(year).steps};
+}
+function guaName(k){return STARS[k].n+STARS[k].g+STARS[k].e}
+function guaGroup(k){return GROUP[k]}
+
+function calcNayin(){
+  const y=+$('#year').value,m=+$('#month').value,d=+$('#day').value,h=+$('#hour').value;
+  if(!Number.isInteger(y)||y<1900||y>2100){$('#err').textContent='年請輸入 1900–2100';return null}
+  if(!Number.isInteger(m)||m<1||m>12){$('#err').textContent='月請輸入 1–12';return null}
+  if(!Number.isInteger(d)||d<1||d>daysIn(y,m)){$('#err').textContent='日超出該月範圍';return null}
+  if(!Number.isInteger(h)||h<0||h>23){$('#err').textContent='時請輸入 0–23';return null}
+  const yearGzY=(m<2||(m===2&&d<jieDay(y,2,3.87)))?y-1:y;
+  const yi=((yearGzY-4)%60+60)%60;
+  const ny=nayinOf(yi),wx=ny.slice(-1),gz=ganzhi(yi);
+  $('#result').innerHTML=`
+    <div class="main-label">年柱納音五行</div>
+    <div class="main-gz">${gz}　年</div>
+    <div class="main-nayin">${ny}</div>
+    <div>${badge(wx)}</div>`;
+  return {y:y,gz:gz,ny:ny,wx:wx};
+}
+
+function renderStars(gua){
+  const map=EIGHT_STARS[gua];
+  $('#starsBody').innerHTML=STAR_ROWS.map(([abbr,full,good])=>{
+    const k=map[abbr];
+    return `<tr class="${good?'good-row':'bad-row'}"><td>${full}</td><td class="gz">${GUA_NAME[k]}</td><td>${DIR_NAME[k]}</td>
+      <td><span class="fortune ${good?'good':'bad'}">${good?'吉':'凶'}</span></td></tr>`;
+  }).join('');
+}
+
+function renderGua(year,selectedSex){
+  const g=guaInfo(year,selectedSex);
+  $('#guaGrid').innerHTML=`<div class="gua-box">
+    <div class="who">${selectedSex==='m'?'男命':'女命'}</div>
+    <div class="name">${guaName(g.final)}</div>
+    <div class="meta">${STARS[g.final].g}宮 · ${STARS[g.final].e}${g.ext?' · 五黃寄宮':''}</div>
+    <div class="group">${guaGroup(g.final)}</div>
+  </div>`;
+  renderStars(g.final);
+}
+
+function calcAll(){
+  $('#err').textContent='';
+  const y=+$('#year').value;
+  const selectedSex=document.querySelector('input[name="sex"]:checked').value;
+  const nayin=calcNayin();
+  if(nayin) renderGua(y,selectedSex);
+  else{
+    $('#guaGrid').innerHTML='<div class="empty">請先輸入有效出生年</div>';
+    $('#starsBody').innerHTML='<tr><td colspan="4">請先輸入有效出生年月日時</td></tr>';
+  }
+}
+
+document.querySelectorAll('input[name="sex"]').forEach(el=>el.addEventListener('change',calcAll));
+$('#copyAll').addEventListener('click',function(){
+  const y=$('#year').value;
+  const sex=document.querySelector('input[name="sex"]:checked').value;
+  const info=guaInfo(+y,sex);
+  const g=guaName(info.final)+'（'+guaGroup(info.final)+'）';
+  const ny=$('#result .main-nayin')?$('#result .main-nayin').textContent:'';
+  const txt=y+' 年（'+(sex==='m'?'男命':'女命')+'）：'+g+'；年柱納音 '+ny;
+  const ta=document.createElement('textarea');ta.value=txt;
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);
+});
+
+calcAll();
+</script>
+</body>
+</html>
