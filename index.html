@@ -95,10 +95,9 @@
   .empty{color:var(--ink-soft);font-size:15px;padding:14px 0}
 
   .gua{
-    margin-top:20px;padding:20px 22px;border:1px solid #d7c49a;border-radius:12px;
-    background:linear-gradient(145deg,#fffdf8,#faf3e4);
+    margin-top:18px;padding-top:16px;border-top:1px solid #e5d4b0;text-align:center;
   }
-  .gua h2{color:var(--gold);border-bottom-color:#e5d4b0;font-family:"PMingLiU","SimSun",serif;font-size:19px;letter-spacing:3px;padding-bottom:8px;margin-bottom:14px}
+  .gua h2{color:var(--gold);font-family:"PMingLiU","SimSun",serif;font-size:19px;letter-spacing:3px;margin-bottom:12px}
   .gua-box{
     border:1px solid var(--line);border-radius:10px;background:#fff;padding:16px 14px;text-align:center;
   }
@@ -108,6 +107,7 @@
     letter-spacing:3px;color:var(--red);margin:4px 0
   }
   .gua-box .meta{font-size:12px;color:var(--ink-soft)}
+  .gua-box .group{margin-top:6px;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:2px}
   .gua-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 </style>
 </head>
@@ -161,13 +161,14 @@
       <span class="err" id="err"></span>
     </div>
 
-    <div class="result" id="result"><div class="empty">請輸入出生年月日時</div></div>
-
-    <div class="gua" id="guaPanel">
-      <h2>玄空卦命</h2>
-      <div id="guaGrid"></div>
-      <div class="gua-actions">
-        <button class="ghost" id="copyAll" type="button">複製結果</button>
+    <div class="result" id="resultPanel">
+      <div id="result"><div class="empty">請輸入出生年月日時</div></div>
+      <div class="gua" id="guaPanel">
+        <h2>卦命</h2>
+        <div id="guaGrid"></div>
+        <div class="gua-actions">
+          <button class="ghost" id="copyAll" type="button">複製結果</button>
+        </div>
       </div>
     </div>
   </div>
@@ -193,6 +194,7 @@ const STARS={
   4:{n:'四綠',g:'巽',e:'木'},5:{n:'五黃',g:'中',e:'土'},6:{n:'六白',g:'乾',e:'金'},
   7:{n:'七赤',g:'兌',e:'金'},8:{n:'八白',g:'艮',e:'土'},9:{n:'九紫',g:'離',e:'火'}
 };
+const GROUP={1:'東四命',2:'西四命',3:'東四命',4:'東四命',5:'西四命',6:'西四命',7:'西四命',8:'西四命',9:'東四命'};
 const $=s=>document.querySelector(s);
 
 function bindCombo(id,values,fmt){
@@ -259,6 +261,7 @@ function guaInfo(year,sex){
   return {x:x,raw:raw,base:base,final:final,ext:ext,steps:rs.steps,yearSteps:digitSteps(year).steps};
 }
 function guaName(k){return STARS[k].n+STARS[k].g+STARS[k].e}
+function guaGroup(k){return GROUP[k]}
 
 function calcNayin(){
   const y=+$('#year').value,m=+$('#month').value,d=+$('#day').value,h=+$('#hour').value;
@@ -283,6 +286,7 @@ function renderGua(year,selectedSex){
     <div class="who">${selectedSex==='m'?'男命':'女命'}</div>
     <div class="name">${guaName(g.final)}</div>
     <div class="meta">${STARS[g.final].g}宮 · ${STARS[g.final].e}${g.ext?' · 五黃寄宮':''}</div>
+    <div class="group">${guaGroup(g.final)}</div>
   </div>`;
 }
 
@@ -300,7 +304,8 @@ document.querySelectorAll('input[name="sex"]').forEach(el=>el.addEventListener('
 $('#copyAll').addEventListener('click',function(){
   const y=$('#year').value;
   const sex=document.querySelector('input[name="sex"]:checked').value;
-  const g=guaName(guaInfo(+y,sex).final);
+  const info=guaInfo(+y,sex);
+  const g=guaName(info.final)+'（'+guaGroup(info.final)+'）';
   const ny=$('#result .main-nayin')?$('#result .main-nayin').textContent:'';
   const txt=y+' 年（'+(sex==='m'?'男命':'女命')+'）：'+g+'；年柱納音 '+ny;
   const ta=document.createElement('textarea');ta.value=txt;
