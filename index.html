@@ -67,7 +67,14 @@
   }
   button.ghost:hover{border-color:var(--gold);color:var(--red)}
   .err{color:var(--red);font-size:13px;margin-top:8px;min-height:18px}
-  .sex-pick{display:flex;gap:8px;align-self:end}
+  .controls{display:flex;gap:10px;align-items:end;align-self:end}
+  .sex-pick{display:flex;gap:8px}
+  button.calc{
+    padding:11px 22px;font-size:14px;font-weight:700;letter-spacing:1px;
+    color:#fff;background:var(--red);border:none;border-radius:9px;cursor:pointer;transition:.15s;
+    white-space:nowrap;height:44px;
+  }
+  button.calc:hover{background:#8f2525;transform:translateY(-1px)}
   .sex-pick label{cursor:pointer}
   .sex-pick input{position:absolute;opacity:0}
   .sex-pick span{
@@ -123,7 +130,7 @@
   .fortune.bad{background:#f8e7e2;color:#963726}
   @media(max-width:780px){
     .input-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .sex-pick{grid-column:1/-1;justify-content:center;margin-top:2px}
+    .controls{grid-column:1/-1;justify-content:center;margin-top:2px}
     .result-grid{grid-template-columns:1fr;gap:14px}
     .main-nayin{font-size:36px}
     .stars-table{font-size:12px}
@@ -133,6 +140,7 @@
     .card{padding:18px 12px}
     .cell label{white-space:normal}
     .sex-pick span{padding:9px 14px}
+    button.calc{padding:9px 18px;height:auto}
     .main-gz{font-size:22px}
     .main-nayin{font-size:32px;letter-spacing:4px}
     .stars-table{font-size:11px;table-layout:fixed}
@@ -179,9 +187,12 @@
           <button type="button" class="arrow">▾</button><div class="menu"></div>
         </div>
       </div>
-      <div class="sex-pick" id="sexPick">
-        <label><input type="radio" name="sex" value="m" checked><span>男命</span></label>
-        <label><input type="radio" name="sex" value="f"><span>女命</span></label>
+      <div class="controls">
+        <div class="sex-pick" id="sexPick">
+          <label><input type="radio" name="sex" value="m" checked><span>男命</span></label>
+          <label><input type="radio" name="sex" value="f"><span>女命</span></label>
+        </div>
+        <button class="calc" id="btn" type="button">計算</button>
       </div>
     </div>
     <span class="err" id="err"></span>
@@ -245,13 +256,20 @@ const STAR_ROWS=[
 ];
 const $=s=>document.querySelector(s);
 
+function resetResults(){
+  $('#err').textContent='';
+  $('#result').innerHTML='<div class="empty">請輸入出生年月日時</div>';
+  $('#guaGrid').innerHTML='<div class="empty">請按「計算」後顯示卦命</div>';
+  $('#starsBody').innerHTML='<tr><td colspan="4">請按「計算」後顯示八星卦位</td></tr>';
+}
+
 function bindCombo(id,values,fmt){
   const wrap=$('#'+id),input=wrap.querySelector('input'),menu=wrap.querySelector('.menu');
   wrap._setValues=function(vals){
     menu.innerHTML='';
     vals.forEach(v=>{
       const d=document.createElement('div');d.className='opt';d.textContent=fmt(v);d.dataset.v=v;
-      d.addEventListener('mousedown',e=>{e.preventDefault();input.value=v;menu.classList.remove('show');calcAll();});
+      d.addEventListener('mousedown',e=>{e.preventDefault();input.value=v;menu.classList.remove('show');resetResults();});
       menu.appendChild(d);
     });
   };
@@ -261,8 +279,7 @@ function bindCombo(id,values,fmt){
     document.querySelectorAll('.menu.show').forEach(m=>{if(m!==menu)m.classList.remove('show')});
     menu.classList.toggle('show');
   });
-  input.addEventListener('input',()=>{if(id==='combo-year'||id==='combo-month')refreshDays();calcAll();});
-  input.addEventListener('keydown',e=>{if(e.key==='Enter')calcAll();});
+  input.addEventListener('input',()=>{if(id==='combo-year'||id==='combo-month')refreshDays();resetResults();});
 }
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 bindCombo('combo-year',range(1920,2040),v=>String(v)+' 年');
@@ -355,13 +372,16 @@ function calcAll(){
   const nayin=calcNayin();
   if(nayin) renderGua(y,selectedSex);
   else{
+    $('#result').innerHTML='<div class="empty">請輸入有效出生資料</div>';
     $('#guaGrid').innerHTML='<div class="empty">請先輸入有效出生年</div>';
     $('#starsBody').innerHTML='<tr><td colspan="4">請先輸入有效出生年月日時</td></tr>';
   }
 }
 
-document.querySelectorAll('input[name="sex"]').forEach(el=>el.addEventListener('change',calcAll));
+$('#btn').addEventListener('click',calcAll);
+document.querySelectorAll('input[name="sex"]').forEach(el=>el.addEventListener('change',resetResults));
 $('#copyAll').addEventListener('click',function(){
+  if(!$('#result .main-nayin')){$('#err').textContent='請先按「計算」';return;}
   const y=$('#year').value;
   const sex=document.querySelector('input[name="sex"]:checked').value;
   const info=guaInfo(+y,sex);
@@ -374,7 +394,7 @@ $('#copyAll').addEventListener('click',function(){
   document.body.removeChild(ta);
 });
 
-calcAll();
+resetResults();
 </script>
 </body>
 </html>
